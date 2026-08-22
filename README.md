@@ -1,5 +1,3 @@
-# automated-ripple-recognition
-cat << 'EOF' > README.md
 # Automated Ripple Recognition (RRP-NET)
 
 Deep-learning framework for automatic detection of ripple-scale gravity wave instabilities in mesospheric OH airglow imagery.
@@ -23,3 +21,5 @@ This framework supports:
 - Event-level statistical analysis
 
 ---
+
+## Repository Structure
