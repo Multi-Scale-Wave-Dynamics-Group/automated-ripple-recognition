@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#PBS -N RRP_val_deploy
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -J 0-11%4
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB
+#PBS -l place=shared
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o RRP_reconstructed_validation_deployment.log
+
+set -euo pipefail
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+array_index="${PBS_ARRAY_INDEX:?PBS_ARRAY_INDEX is required}"
+repeat="$((array_index / 4))"
+configuration_index="$((array_index % 4))"
+seed="$((731 + repeat))"
+normalizations=(standard mad standard mad)
+architectures=(vanilla vanilla secnn secnn)
+normalization="${normalizations[configuration_index]}"
+architecture="${architectures[configuration_index]}"
+run_name="${normalization}_${architecture}_seed${seed}"
+experiment_root="${EXPERIMENT_ROOT:-${repo_root}/outputs/reconstructed_ablation}"
+prepared_root="${PREPARED_ROOT:-${repo_root}/outputs/manual_validation/prepared}"
+checkpoint="${experiment_root}/runs/repeat_${repeat}/${run_name}/best.pt"
+split_manifest="${experiment_root}/manifests/night_splits_9814fc39f293.csv"
+run_root="${experiment_root}/deployment_validation/repeat_${repeat}/${run_name}"
+
+mkdir -p "${run_root}/logs"
+exec > >(tee -a "${run_root}/logs/job_${PBS_JOBID:-manual}.log") 2>&1
+cd "${repo_root}"
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib"
+mkdir -p "${MPLCONFIGDIR}"
+"${rrp_python}" -c "import torch; print(torch.__version__, torch.cuda.is_available()); assert torch.cuda.is_available()"
+"${rrp_python}" -m ripple_rebuttal.manual_validation infer-split \
+  --image-manifest "${prepared_root}/image_manifest.csv" \
+  --split-manifest "${split_manifest}" --repeat "${repeat}" --split validation \
+  --checkpoint "${checkpoint}" --output "${run_root}/inference" \
+  --batch-size 4096 --threshold 0.90 --minimum-area 100 --maximum-eccentricity 0.95 \
+  --device cuda --architecture "${architecture}" --normalization "${normalization}"
+"${rrp_python}" -m ripple_rebuttal.manual_validation aggregate \
+  --prepared "${prepared_root}" --inference "${run_root}/inference" \
+  --output "${run_root}/results" --cadence-minutes 2 --spatial-link-pixels 8 --match-pixels 20 \
+  --night-list "${run_root}/inference/selected_nights.csv"

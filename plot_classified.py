@@ -55,7 +55,7 @@ def smooth_hamm(softmax, mx, my, kx, ky, sx, sy):
     return data
 
 # --- Config ---
-year = "2004"
+year = "2003"
 kx, ky = 41, 41
 sx, sy = 5, 5
 ci = [0.5, 0.8, 0.99]
@@ -114,7 +114,7 @@ for m, fname in enumerate(fnList):
     keep = [s.label for s in stats if s.area > 250 and s.eccentricity < 0.95]
     BW2 = np.isin(L, keep)
     if np.any(BW2):
-        plt.contour(BW2, levels=[0.5], colors="g", linewidths=1)
+        plt.contour(BW2, levels=[0.5], colors="g", linewidths=2)
 
     # --- Tracer peaks (max prob points) ---
     BW = data > 0.99
@@ -122,7 +122,7 @@ for m, fname in enumerate(fnList):
     stats = regionprops(L)
     tracer_points = []  # always define
     if len(stats) > 0:
-        plt.contour(BW, levels=[0.5], colors="r", linewidths=1)
+        plt.contour(BW, levels=[0.5], colors="r", linewidths=2)
         for region in stats:
             coords = region.coords
             region_vals = data[coords[:,0], coords[:,1]]

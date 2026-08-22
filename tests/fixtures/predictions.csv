@@ -1,0 +1,7 @@
+sample_id,split,label,score
+s0,validation,0,0.10
+s1,validation,1,0.85
+s2,test,0,0.15
+s3,test,0,0.35
+s4,test,1,0.75
+s5,test,1,0.95

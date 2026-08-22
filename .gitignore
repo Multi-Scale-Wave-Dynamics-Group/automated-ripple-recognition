@@ -1,0 +1,53 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Scheduler/runtime logs
+*.log
+*.out
+*.err
+
+# Raw observational archives (maintain an external manifest/checksum inventory)
+ALOASI_imager/
+Mango_imager/
+Nakamura_imager/
+
+# Generated datasets and inference products
+cropped_ripples/
+cropped_ripples_mm_norm/
+rippleData/
+rippleData_test/
+classified_plots*/
+seasonal_plots*/
+ripple_stats*/
+outputs/
+revision_outputs/
+runs/
+
+# Large model/data artifacts
+*.pth
+*.pt
+*.pkl
+*.avi
+*.mp4
+
+# Notebook checkpoints; notebooks themselves may be retained after clearing output
+.ipynb_checkpoints/
+debug*.ipynb
+
+# Generated reviewer validation packages and image archives
+reviewer1_response/
+reviewer1_response_radius100_archive_20260731/
+
+# Local editor/OS metadata
+.DS_Store
+Thumbs.db
+*.swp
+*~

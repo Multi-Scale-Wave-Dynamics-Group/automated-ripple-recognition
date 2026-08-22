@@ -1,0 +1,26 @@
+schema_version: 1
+status: BLOCKED_HUMAN_REVIEW
+authoritative_split_manifest: outputs/reconstructed_ablation_corrected/manifests/night_splits_9814fc39f293.csv
+normalization: mad
+architecture: secnn
+training_conditions:
+  - original
+  - hard_negative_mix_50
+  - diverse_positives
+  - diverse_positives_hard_negative_mix_50
+hard_negative_fractions: [0.25, 0.50]
+minimum_grouped_splits: 3
+preferred_grouped_splits: 5
+patch_selection_resamples_per_split: 5
+selection_scope: validation_only
+legacy_score_threshold: 0.99
+challenge_requirements:
+  independent_consensus_labels: true
+  eligible_label: clear_non_ripple_or_artifact
+  exclude_training_nights: true
+  exclude_validation_nights: true
+  exclude_threshold_selection_cases: true
+resume: true
+blocker: >-
+  No independently adjudicated clear-non-ripple/artifact examples from
+  held-out observing nights are currently available. Training must not start.

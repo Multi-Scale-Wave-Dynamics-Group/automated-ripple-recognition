@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#PBS -N RRP_seasonal
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -l select=1:ncpus=4:mem=32GB
+#PBS -l place=shared
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o RRP_seasonal_audit.log
+
+set -euo pipefail
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/campaign/univ/uerf0005/.venv/bin/python}"
+input_root="${EVENT_AUDIT_ROOT:-${repo_root}/outputs/frame_event_audit_20260721_v1}"
+raw_root="${RAW_IMAGE_ROOT:-${repo_root}/Nakamura_imager}"
+output_root="${OUTPUT_ROOT:-${repo_root}/outputs/seasonal_audit}"
+experiment_root="${EXPERIMENT_ROOT:-${repo_root}/outputs/reconstructed_ablation_corrected}"
+
+cd "${repo_root}"
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib"
+mkdir -p "${MPLCONFIGDIR}" "${output_root}/logs"
+exec > >(tee -a "${output_root}/logs/job_${PBS_JOBID:-manual}.log") 2>&1
+"${rrp_python}" -m ripple_audit.seasonal \
+  --input-root "${input_root}" --raw-root "${raw_root}" --output "${output_root}" \
+  --split-manifest "${experiment_root}/manifests/night_splits_9814fc39f293.csv" \
+  --deployment-root "${experiment_root}/deployment_validation" --seed 731

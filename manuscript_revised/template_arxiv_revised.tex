@@ -1,0 +1,204 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{cleveref}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{doi}
+\usepackage{wrapfig}
+\usepackage{lineno}
+
+\title{Automated Classification of Ripple-Scale Structures in Mesospheric Airglow Images Using Convolutional Neural Networks}
+
+\author{
+J.~Hu$^{1}$, 
+A.~Liu$^{1}$, 
+A.~Feener$^{1}$, 
+W.~Dong$^{1}$ \\
+$^{1}$Embry-Riddle Aeronautical University, Daytona Beach, FL, USA \\
+\texttt{huj7@erau.edu} \\
+\And
+J.~Li$^{2,3}$ \\
+$^{2}$National Satellite Meteorological Center (National Center for Space Weather),\\
+China Meteorological Administration, Key Laboratory of Space Weather, Beijing, China \\
+$^{3}$Innovation Center for Feng Yun Meteorological Satellite (FYSIC), Beijing, China \\
+\And
+T.~Li$^{4}$ \\
+$^{4}$University of Science and Technology of China, Hefei, China
+}
+
+%\hypersetup{
+%pdftitle={Automated Analysis of Ripple-Scale Gravity Wave Structures in the Mesosphere},
+%pdfsubject={physics.ao-ph},
+%pdfauthor={Hu et al.},
+%pdfkeywords={mesosphere, gravity waves, airglow, ripple structures, machine learning, convolutional neural networks},
+%}
+\renewcommand{\shorttitle}{Ripple-Scale Structure Classification}
+
+\begin{document}
+\linenumbers
+\maketitle
+
+\begin{abstract}
+All-sky OH airglow images contain localized ripple-scale structures that are difficult to classify consistently in heterogeneous backgrounds. We evaluate a squeeze-and-excitation convolutional neural network (SE-CNN) for classifying $41\times41$-pixel patches from Yucca Ridge Field Station imagery. A corrected 12-run ablation crossed median-absolute-deviation (MAD) and conventional normalization with the SE-CNN and a matched baseline CNN over three observing-night-grouped train/validation/test partitions. The reconstructed data contain 725 manually centered positive patches and 725 spatially separated, unadjudicated background patches. On the grouped test partitions, MAD+SE-CNN achieved F1 $=0.825\pm0.053$ and precision--recall area under the curve (PR-AUC) $=0.924\pm0.039$; conventional normalization+SE-CNN achieved F1 $=0.809\pm0.016$ and PR-AUC $=0.921\pm0.021$. Baseline-CNN F1 scores were $0.719\pm0.063$ and $0.715\pm0.026$, respectively. A separate audit of archived score maps at threshold 0.99 found that retained components intersected 353 of 725 manual $41\times41$ support boxes within 469 manually selected positive frames. This is conditional localization evidence, not event-level or deployment validation. The results support SE recalibration on the reconstructed patch task but do not establish a stable independent benefit of MAD, a full-archive event climatology, or the physical origin of detected morphology.
+\end{abstract}
+
+\keywords{Atmospheric and Oceanic Physics \and Gravity Waves \and Mesosphere \and Airglow Imaging \and Deep Learning}
+
+\section{Introduction}
+All-sky airglow imaging has become a primary observational technique for investigating mesospheric gravity waves and instability processes. By capturing spatial variations in OH nightglow emission near ~87 km altitude, fish-eye imagers provide two-dimensional maps of horizontal wave structure with high temporal cadence (typically 1–2 min). These measurements enable direct visualization of wave fronts, instability signatures, and short-lived dynamical features that are otherwise inaccessible through vertically profiling instruments alone. Theoretical and observational reviews of gravity wave dynamics emphasize that convective and shear instabilities arise when wave amplitudes become sufficiently large, producing localized overturning and turbulence structures detectable in airglow imagery \cite{fritts2003gravity}. 
+
+Ripple-scale structures have been associated with instability and gravity-wave breaking \cite{taylor1990origin, li2005concurrent,yamada2001breaking}, but similar small-scale morphology may also arise from secondary gravity waves. Horizontal scale and image morphology alone therefore do not identify a unique physical generation mechanism. In this paper, ``ripple-scale structure'' denotes the image-classification target; physical attribution would require complementary wind, temperature, or multi-instrument observations. Small variations in background intensity, stars, clouds, and geometric distortion can obscure or mimic the target morphology, making preprocessing, sampling, and evaluation design part of the measurement definition.
+
+Previous occurrence studies used manually curated multi-year archives \cite{li2017characteristics,yue2010seasonal}. Automated analysis can apply a learned rule repeatedly and scale to large image sets, but it inherits manual labels, sampling choices, preprocessing, thresholds, and event definitions. A useful validation must therefore separate patch discrimination, within-frame localization, physical-event construction, and archive deployment rather than treating them as interchangeable endpoints.
+
+Recent applications of machine learning to atmospheric imaging have demonstrated automated extraction of large-scale gravity wave patterns from airglow and satellite observations \cite{lai2019automatic, xiao2024atmospheric, okui2025cnn}. These approaches, however, primarily target coherent, high-contrast wave fronts extending over tens to hundreds of kilometers. Ripple-scale morphology is low-amplitude, spatially localized, and embedded within heterogeneous backgrounds. Its classification requires sensitivity to weak, quasi-periodic banded modulations while controlling responses to instrumental artifacts and background variability. A recent study by \cite{prasad2025ripple} applied the YOLOv8 object detection model to shortwave infrared OH airglow images over Mt. Abu to automatically identify ripple structures, achieving a mean average precision (mAP) of 0.62 and demonstrating the potential of transfer learning--based object detectors for mesospheric ripple localization. Recent work on all-sky-imaging cloud segmentation demonstrates a related use of deep learning under nocturnal low-signal conditions \cite{shi2019diurnal}.
+
+From a signal-processing perspective, standard convolutional neural networks (CNNs) treat all feature channels equally, which may limit discrimination of subtle instability signatures relative to dominant large-scale structures. To address this limitation, we adopt a squeeze-and-excitation (SE) mechanism (\cite{hu2018squeeze}) that introduces adaptive channel-wise recalibration. By incorporating global context into feature weighting, the SE block enhances channels that capture coherent ripple morphology while suppressing noise-dominated responses. This architecture is particularly suited to ripple detection, where physically meaningful features occupy a narrow spatial scale range and exhibit low contrast.
+We evaluate an SE-enhanced CNN on OH all-sky imagery from Yucca Ridge Field Station (YRFS). The primary experiment asks two bounded questions: whether SE recalibration improves grouped patch classification relative to a matched baseline, and whether MAD normalization improves that task relative to a conventional normalization. A separate legacy audit quantifies conditional same-frame localization on manually selected positive frames. We do not use that selected-frame cohort to estimate specificity, quiet-frame false alarms, physical-event recovery, or a full-archive climatology.
+
+\section{Methodology}
+\subsection{Dataset}
+The airglow images were obtained from the all-sky imager at YRFS in Fort Collins, Colorado ($40.7^\circ N, 104.9^\circ W$) \cite{nakamura2005simultaneous}. The nominal cadence is approximately 2 minutes. The instrument uses a Nikon fisheye Nikkor ($f=8$ mm, $f/2.8$) lens with an approximately $180^\circ$ field of view and a charge-coupled-device camera binned to $512\times512$ pixels. The OH emission altitude is nominally near 87 km but is variable. A scientifically usable zenith-angle mask and projection calibration were not recoverable; consequently, the physical dimension of a $41\times41$ patch is position-dependent and is not assigned a single kilometre value.
+
+To prepare the train/test datasets, each intensity frame is normalized and clipped into the range of $[0,1]$:
+\begin{equation}
+I_{\text{norm}}(x,y)
+=
+\operatorname{clip}
+\left(
+\frac{I(x,y) - \operatorname{median}(I)}
+{8\,\max[\operatorname{MAD}(I),10^{-6}]}
++ 0.5,
+\, 0, \, 1
+\right)
+\end{equation}
+
+Where 
+\begin{equation}
+\operatorname{MAD}(I)
+=
+\operatorname{median}
+\left(
+\left| I - \operatorname{median}(I) \right|
+\right)
+\end{equation}
+
+The median and MAD are computed spatially over the finite pixels of each patch or frame, not over time. The floor prevents division by zero. For the conventional comparator, the median and MAD are replaced by the spatial mean $\mu$ and standard deviation $\sigma$: $\operatorname{clip}[(I-\mu)/(k\max(\sigma,10^{-6}))+0.5,0,1]$. The scale $k$ was selected from training frames only to match the median clipping fraction of MAD normalization. The repository does not establish whether the archived image variable is raw or was differenced upstream; accordingly, we do not claim a verified production differencing convention. In general, temporal differencing suppresses static or slowly varying backgrounds and enhances translating or evolving structure, thereby changing the selection function.
+
+The reconstructed experiment contains 725 $41\times41$ positive patches centered on corrected manual coordinates and 725 spatially separated background patches. The background patches were not independently adjudicated as clouds, stars, edges, large-scale waves, artifacts, or clear negatives. Complete observing nights and connected event unions were kept within one partition. Three repeated train/validation/test partitions were used; exact split manifests accompany the analysis. This reconstruction is distinct from the legacy directory of 526 positive and 447 negative patches, for which source-night and event provenance are absent.
+
+\subsection{Neural Network Architecture and training strategy}
+
+We implemented a six-layer CNN with 16, 32, 32, 64, 64, and 128 learned $3\times3$ filters, stride 1, same padding, batch normalization, and rectified linear unit (ReLU) activations. ReLU applies $\max(0,x)$ elementwise. $2\times2$ max pooling follows every two convolutional layers. Each filter produces a feature map, also called a channel. The SE-CNN applies channel recalibration after each convolutional layer; the baseline CNN uses the matched backbone without SE blocks. A final sigmoid produces a model score for the binary label. The score is used for ranking and thresholding and is not assumed to be a calibrated probability of physical ripple occurrence.
+The Squeeze-and-Excitation (SE) block is a lightweight architectural unit designed to enhance the representational capacity of convolutional neural networks by explicitly modeling channel-wise feature interdependencies. Given an intermediate feature tensor 
+$\mathbf{U} \in \mathbb{R}^{C \times H \times W}$, 
+the SE block performs three sequential operations: \emph{squeeze}, \emph{excitation}, and \emph{scaling}.
+
+First, the squeeze operation aggregates global spatial information using global average pooling:
+\begin{equation}
+z_c = F_{sq}(\mathbf{U})_c 
+= \frac{1}{H W} \sum_{i=1}^{H} \sum_{j=1}^{W} U_{c,i,j},
+\quad c = 1, \dots, C,
+\end{equation}
+producing a channel descriptor vector 
+$\mathbf{z} = [z_1, \dots, z_C]^\top \in \mathbb{R}^{C}$, 
+which captures global contextual information for each channel.
+
+Next, the excitation operation models nonlinear channel dependencies through a two-layer fully connected bottleneck with reduction ratio $r$:
+\begin{equation}
+\mathbf{s} = F_{ex}(\mathbf{z}) 
+= \sigma\!\left( \mathbf{W}_2 \, \delta(\mathbf{W}_1 \mathbf{z}) \right),
+\end{equation}
+where $\mathbf{W}_1 \in \mathbb{R}^{\frac{C}{r} \times C}$,
+$\mathbf{W}_2 \in \mathbb{R}^{C \times \frac{C}{r}}$,
+$\delta(\cdot)$ denotes the ReLU activation, and 
+$\sigma(\cdot)$ denotes the sigmoid function.
+The resulting vector 
+$\mathbf{s} = [s_1, \dots, s_C]^\top \in (0,1)^C$
+provides adaptive channel-wise weights. Finally, the scaling operation recalibrates the original feature maps by channel-wise multiplication:
+\begin{equation}
+\tilde{U}_c = F_{scale}(\mathbf{U})_c = s_c \cdot U_c,
+\end{equation}
+or equivalently,
+\begin{equation}
+\tilde{\mathbf{U}} = \mathbf{s} \odot \mathbf{U},
+\end{equation}
+where $\odot$ denotes channel-wise multiplication with broadcasting over spatial dimensions. 
+The recalibrated tensor $\tilde{\mathbf{U}}$ emphasizes informative feature channels while suppressing less useful ones, and is subsequently passed to the next layer of the network.
+
+Models were trained with binary cross-entropy and Adam. Model selection was confined to the training and validation partitions; metrics below are from the grouped test partitions. The repeated $2\times2$ design crossed MAD and conventional normalization with SE-CNN and baseline architectures. Each condition was trained once per partition, producing 12 configuration-specific checkpoints.
+
+For the legacy localization audit, the archived score maps were reprocessed at the prespecified manuscript threshold of 0.99. Retained eight-connected components had minimum area 100 pixels and maximum eccentricity 0.95. Manual coordinates were transformed to zero-based image coordinates before comparison. A manual support was counted when a retained component mask intersected the original $41\times41$ box centered on the corrected annotation in the same frame. Manual and automated denominators were counted separately because one broad component can intersect more than one support. Exact annotation-pixel containment was a stricter sensitivity criterion. No event or seasonal inference was made from this selected-frame cohort.
+
+\section{Results}
+\subsection{Grouped patch ablation}
+Across three grouped test partitions, MAD+SE-CNN achieved accuracy $0.820\pm0.049$, precision $0.799\pm0.036$, recall $0.855\pm0.085$, F1 $0.825\pm0.053$, and PR-AUC $0.924\pm0.039$. Conventional normalization+SE-CNN achieved accuracy $0.804\pm0.017$, precision $0.794\pm0.060$, recall $0.833\pm0.082$, F1 $0.809\pm0.016$, and PR-AUC $0.921\pm0.021$. The corresponding baseline F1 scores were $0.719\pm0.063$ under MAD and $0.715\pm0.026$ under conventional normalization. Thus, SE recalibration improved mean F1 by 0.106 with MAD and 0.094 with conventional normalization on the reconstructed task. The mean MAD-versus-conventional difference within the SE-CNN was 0.016 F1, smaller than the between-partition standard deviation for MAD+SE-CNN. This experiment supports the architecture comparison but not a stable independent MAD advantage.
+
+The background class in this reconstruction is spatially separated but unadjudicated. These results therefore quantify discrimination against that background sampling procedure, not against an independently reviewed hard-negative challenge set.
+
+\begin{table}[t]
+\centering
+\caption{Grouped test performance over three observing-night partitions. Values are mean $\pm$ standard deviation. Background patches were spatially separated but not independently adjudicated as difficult negatives.}
+\label{tab:ablation}
+\begin{tabular}{llccc}
+\toprule
+Normalization & Architecture & Accuracy & F1 & PR-AUC \\
+\midrule
+MAD & SE-CNN & $0.820\pm0.049$ & $0.825\pm0.053$ & $0.924\pm0.039$ \\
+MAD & baseline CNN & $0.740\pm0.037$ & $0.719\pm0.063$ & $0.831\pm0.051$ \\
+Conventional & SE-CNN & $0.804\pm0.017$ & $0.809\pm0.016$ & $0.921\pm0.021$ \\
+Conventional & baseline CNN & $0.738\pm0.013$ & $0.715\pm0.026$ & $0.843\pm0.037$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conditional localization in archived positive frames}
+The legacy archive contains 469 manually selected positive frames, 725 corrected-coordinate manual support locations, and 841 retained automated regions at score threshold 0.99. Retained component masks intersected 353/725 manual support boxes (48.7\%); 297/841 automated regions (35.3\%) intersected at least one support. Exact corrected annotation-pixel containment was 209/725 (28.8\%). Because the cohort excludes quiet and other unselected frames, these values do not estimate specificity, deployment false-positive rate, physical-event recovery, or full-archive occurrence.
+
+The original seasonal products used 957 same-day automated spatial groups without temporal continuity and compared them with 725 manual frame-level points. The units and cohort do not support the reported 720 manual events, 952 automated events, 650 matches, 90\% recovery, 32\% excess, or daily correlation. These values are therefore not retained. The manual source also contains frame-level points rather than independently curated event start and end times; the former manual lifetime histogram assigned all annotations to its first bin and is not interpreted as a duration distribution.
+
+\section{Discussion and Summary}
+The repeated, night-grouped reconstruction shows that SE recalibration improves patch discrimination relative to the matched baseline under both tested normalizations. MAD and conventional normalization produced similar mean SE-CNN PR-AUC and F1, so the results do not isolate a general preprocessing advantage. Moreover, CNN performance is not evidence of improved human visibility; that question requires a blinded human experiment.
+
+Patch classification and full-image deployment are different tasks. The unadjudicated background sampling does not establish robustness to clouds, stars, image edges, large-scale waves, or instrumental artifacts. The positive-frame localization audit is additionally conditioned on frames already known to contain manual annotations. A locked operating point, complete held-out-night inference, adjudicated hard negatives and unmatched candidates, and an author-validated physical-event definition are necessary before sensitivity, specificity, event recovery, or climatology can be claimed.
+
+The classifier detects ripple-scale morphology rather than a unique physical mechanism. Instability, gravity-wave breaking, and secondary-wave generation cannot be distinguished from horizontal scale or imagery alone. Likewise, provisional seasonal, local-time, duration, or image-plane direction patterns cannot be attributed to winds, tides, or stability without validated event construction and appropriate auxiliary observations.
+
+In summary, the current evidence supports the SE-CNN as the stronger classifier on a reconstructed grouped patch task. It does not yet support an automated physical-event catalog or long-term ripple climatology. Making those boundaries explicit is essential for a reproducible measurement workflow.
+
+\textit{Code and data availability} 
+The reconstructed patch manifests, grouped split manifests, configuration-specific metrics, analysis scripts, and model weights accompany the revision repository. The archived legacy directory contains 526 positive and 447 negative patches without source-night/event provenance and is not represented as the reconstructed grouped test set. Code is available at \url{https://github.com/Multi-Scale-Wave-Dynamics-Group/automated-ripple-recognition.git}. Raw YRFS OH airglow images are available from the data provider subject to applicable data-use agreements.
+
+\textit{Author contribution} \\
+Conceptualization: [A. Z. Liu] \\
+Methodology: [J.H], [A. Z. Liu], [W. D.] \\
+Software: [J.H], [A. Z. Liu] \\
+Validation: [J.H], [A. Z. Liu], [W. D.] \\ 
+Formal analysis: [J.H] \\
+Investigation:  [J.H] \\
+Resources: [A. Z. Liu] \\ 
+Data curation: [A. Z. Liu], [A. F.], [J. L.], [T. L.] \\ 
+Writing – original draft:  [J.H] \\ 
+Writing – review \& editing: [J.H], [A. Z. Liu], [W. D.] \\
+Visualization: [J.H] \\ 
+Supervision: [A. Z. Liu], [W. D.] \\ 
+Project administration:  [J.H] \\ 
+Funding acquisition: [W. D.] \\
+
+\textit{Competing interests} The authors declare that they have no competing interests.
+
+\textit{Acknowledgments} The project is funded by NASA Grant 80NSSC24K0124 and NSF Grant AGS-2327914. 
+\bibliographystyle{copernicus}
+\bibliography{agusample}
+
+\end{document}

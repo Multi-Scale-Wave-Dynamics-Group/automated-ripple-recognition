@@ -1,0 +1,49 @@
+{
+  "configuration_id": "canonical_timediff_mad_r100clip_threshold095_20260723",
+  "status": "AUTHOR_SELECTED_OPERATIONAL_METHOD",
+  "input": {
+    "variable": "IMAGEDATA0",
+    "difference_formula": "current_IMAGEDATA0 - previous_IMAGEDATA0",
+    "difference_before_rotation": true,
+    "minimum_cadence_seconds": 118.5,
+    "maximum_cadence_seconds": 121.5,
+    "invalid_predecessor_action": "mark unavailable; do not difference across the gap"
+  },
+  "normalization": {
+    "name": "full_frame_MAD",
+    "formula": "clip(0.5*(x-median)/(4*MAD)+0.5,0,1)",
+    "legacy_uint8_conversion_before_model": true
+  },
+  "model": {
+    "architecture": "RippleSEModel(num_classes=2)",
+    "checkpoint": "previous_weight/best_model_RippleSEModel.pth",
+    "checkpoint_sha256": "eadd1eea9e2859c02c98804ed668d5590d5f0ecc33e44ca64958e97da6f24b50",
+    "ripple_class_index": 1,
+    "patch_size_pixels": 41,
+    "stride_pixels": 5
+  },
+  "score_processing": {
+    "interpolation": "legacy full-image interpolation",
+    "smoothing": "legacy interior Hamming smoothing",
+    "decision_rule": "interpolated_smoothed_score > 0.95",
+    "connectivity": 8
+  },
+  "component_filtering": {
+    "minimum_preclip_area_pixels": 100,
+    "maximum_preclip_eccentricity": 0.95,
+    "invalid_image_support": "reject complete component if outside or touching admissible-support edge"
+  },
+  "roi": {
+    "geometry": "pixel-domain circle; not a calibrated zenith-angle mask",
+    "center_x": 212.5,
+    "center_y": 203.5,
+    "radius_pixels": 100,
+    "handling": "apply area/eccentricity filters to original component, then clip surviving mask at ROI boundary"
+  },
+  "selection_provenance": {
+    "basis": "manual-positive radius-100 filter sensitivity analysis",
+    "analysis": "outputs/manual_location_validation_20260722/radius100_threshold095_filter_ablation",
+    "limitation": "selected on the evaluated manual-positive cohort; reported recovery is validation performance, not an unbiased held-out test estimate"
+  },
+  "executable": "timediff_contour_inference_r100clip.pbs"
+}

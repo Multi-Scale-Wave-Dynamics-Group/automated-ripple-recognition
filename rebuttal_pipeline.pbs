@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+#PBS -N RRP_rebuttal
+#PBS -A UERF0005
+#PBS -q main
+#PBS -l select=1:ncpus=16:ngpus=1:mem=128GB
+#PBS -l walltime=12:00:00
+#PBS -j oe
+#PBS -o RRP_rebuttal.log
+
+set -euo pipefail
+
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+output_root="${OUTPUT_ROOT:-${repo_root}/outputs}"
+patch_manifest="${PATCH_MANIFEST:-}"
+raw_image_root="${RAW_IMAGE_ROOT:-}"
+patch_data_root="${PATCH_DATA_ROOT:-}"
+manual_catalog="${MANUAL_CATALOG_PATH:-}"
+annotation_path="${ANNOTATION_PATH:-}"
+audit_label_path="${AUDIT_LABEL_PATH:-}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+pipeline_config="${REBUTTAL_CONFIG:-${repo_root}/configs/rebuttal/pipeline.yaml}"
+split_config="${SPLIT_CONFIG:-${repo_root}/configs/rebuttal/split_config.yaml}"
+
+mkdir -p "${output_root}/logs"
+job_id="${PBS_JOBID:-interactive}"
+job_log="${output_root}/logs/rebuttal_pbs_${job_id}.log"
+exec > >(tee -a "${job_log}") 2>&1
+
+echo "RRP rebuttal PBS job: ${job_id}"
+echo "Host: $(hostname)"
+echo "Start UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "Repository: ${repo_root}"
+echo "Output: ${output_root}"
+
+if [[ ! -x "${rrp_python}" ]]; then
+  echo "NOT_RUN: RRP Python is not executable: ${rrp_python}" >&2
+  exit 2
+fi
+if [[ ! -d "${repo_root}/ripple_rebuttal" ]]; then
+  echo "NOT_RUN: rebuttal package is missing beneath REPO_ROOT" >&2
+  exit 2
+fi
+if [[ -z "${patch_manifest}" || ! -f "${patch_manifest}" ]]; then
+  echo "NOT_RUN: PATCH_MANIFEST must identify a source-linked patch manifest" >&2
+  exit 2
+fi
+if [[ -z "${raw_image_root}" || ! -d "${raw_image_root}" ]]; then
+  echo "NOT_RUN: RAW_IMAGE_ROOT must identify the full-image archive" >&2
+  exit 2
+fi
+if [[ -z "${patch_data_root}" || ! -d "${patch_data_root}" ]]; then
+  echo "NOT_RUN: PATCH_DATA_ROOT must identify patch data" >&2
+  exit 2
+fi
+if [[ -z "${manual_catalog}" || ! -f "${manual_catalog}" ]]; then
+  echo "NOT_RUN: MANUAL_CATALOG_PATH must identify the manual catalog" >&2
+  exit 2
+fi
+
+cd "${repo_root}"
+export REPO_ROOT="${repo_root}"
+export OUTPUT_ROOT="${output_root}"
+export RAW_IMAGE_ROOT="${raw_image_root}"
+export PATCH_DATA_ROOT="${patch_data_root}"
+export MANUAL_CATALOG_PATH="${manual_catalog}"
+export ANNOTATION_PATH="${annotation_path}"
+export AUDIT_LABEL_PATH="${audit_label_path}"
+export PYTHONUNBUFFERED=1
+export OMP_NUM_THREADS="${PBS_NCPUS:-16}"
+
+"${rrp_python}" -c "import numpy, pandas, torch, torchvision, sklearn, scipy, skimage, xarray, netCDF4, matplotlib, PIL; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'gpus', torch.cuda.device_count()); assert torch.cuda.is_available(), 'PBS job did not receive a usable CUDA GPU'"
+"${rrp_python}" -m compileall -q ripple_rebuttal tests
+"${rrp_python}" -m unittest discover -s tests -v
+
+"${rrp_python}" -m ripple_rebuttal.cli audit \
+  --config "${pipeline_config}" --output-root "${output_root}" --resume
+"${rrp_python}" -m ripple_rebuttal.cli validate-data \
+  --config "${pipeline_config}" --output-root "${output_root}" \
+  --raw-image-root "${raw_image_root}" --patch-data-root "${patch_data_root}" \
+  --manual-catalog "${manual_catalog}" --annotation-path "${annotation_path}" \
+  --manifest "${patch_manifest}" --resume
+"${rrp_python}" -m ripple_rebuttal.cli create-splits \
+  --config "${split_config}" --manifest "${patch_manifest}" \
+  --output-root "${output_root}" --resume
+
+# Never replace this command with legacy train.py: its patch-level split
+# violates the rebuttal protocol.
+"${rrp_python}" -m ripple_rebuttal.cli ablation-grid \
+  --config "${pipeline_config}" --patch-data-root "${patch_data_root}" \
+  --output-root "${output_root}" --resume
+
+"${rrp_python}" -m ripple_rebuttal.cli summarize \
+  --config "${pipeline_config}" --output-root "${output_root}" --resume
+
+echo "Finish UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "Job log: ${job_log}"

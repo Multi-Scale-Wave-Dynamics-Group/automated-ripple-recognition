@@ -1,0 +1,1 @@
+{"split":{"repeats":3,"seed":731,"fractions":{"train":0.70,"validation":0.15,"test":0.15},"night_boundary_hour":12,"timezone":"site_local_time_required_in_manifest","seasons":{"spring":[3,4,5],"summer":[6,7,8],"autumn":[9,10,11],"winter":[12,1,2]},"group_by_night":true,"group_by_event":true,"duplicate_hash_check":true}}

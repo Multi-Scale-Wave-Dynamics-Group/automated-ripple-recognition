@@ -1,0 +1,12 @@
+seed: 1731
+output_root: outputs/mad_se_experiment_20260721_v1
+source_experiment_config: configs/mad_se_experiment.yaml
+case_pool_input: null
+target_positive_cases: 60
+target_negative_cases: 60
+crop_size: 121
+sequence_offsets: [-2, -1, 0, 1, 2]
+reviewers: [A, B]
+recommended_washout_days: 7
+reference_negatives_status: unverified
+

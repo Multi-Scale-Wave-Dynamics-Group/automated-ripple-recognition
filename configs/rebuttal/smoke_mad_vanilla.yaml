@@ -1,0 +1,1 @@
+{"name":"smoke_mad_vanilla","normalization":{"method":"mad","epsilon":1e-6},"architecture":"vanilla","training":{"from_scratch":true,"batch_size":64,"epochs":1,"optimizer":"adam","learning_rate":0.001,"weight_decay":0.0001,"scheduler":"step_lr","step_size":10,"gamma":0.5,"early_stopping_patience":1,"checkpoint_metric":"validation_loss","augmentation_seeded":true}}

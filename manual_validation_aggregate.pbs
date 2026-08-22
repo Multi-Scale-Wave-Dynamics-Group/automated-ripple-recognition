@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#PBS -N RRP_manual_agg
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -l select=1:ncpus=8:mem=32GB
+#PBS -l place=shared
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o RRP_manual_aggregate.log
+
+set -euo pipefail
+
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+prepared_root="${PREPARED_ROOT:-${repo_root}/outputs/manual_validation/prepared}"
+inference_root="${INFERENCE_ROOT:-${repo_root}/outputs/manual_validation/inference}"
+result_root="${RESULT_ROOT:-${repo_root}/outputs/manual_validation/results}"
+
+mkdir -p "${result_root}/logs"
+exec > >(tee -a "${result_root}/logs/aggregate_${PBS_JOBID:-manual}.log") 2>&1
+cd "${repo_root}"
+
+"${rrp_python}" -m ripple_rebuttal.manual_validation aggregate \
+  --prepared "${prepared_root}" \
+  --inference "${inference_root}" \
+  --output "${result_root}" \
+  --cadence-minutes 2 \
+  --spatial-link-pixels 8 \
+  --match-pixels 20
+
+echo "Aggregation completed at $(date -u +%Y-%m-%dT%H:%M:%SZ)"

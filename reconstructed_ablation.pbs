@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#PBS -N RRP_ablation
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -J 0-11%4
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB
+#PBS -l place=shared
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o RRP_reconstructed_ablation.log
+
+set -euo pipefail
+
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+split_manifest="${SPLIT_MANIFEST:-${repo_root}/outputs/reconstructed_ablation/manifests/night_splits_9814fc39f293.csv}"
+output_root="${OUTPUT_ROOT:-${repo_root}/outputs/reconstructed_ablation/runs}"
+array_index="${PBS_ARRAY_INDEX:?PBS_ARRAY_INDEX is required}"
+repeat="$((array_index / 4))"
+configuration_index="$((array_index % 4))"
+configurations=(
+  "configs/rebuttal/ablation_standard_vanilla.yaml"
+  "configs/rebuttal/ablation_mad_vanilla.yaml"
+  "configs/rebuttal/ablation_standard_secnn.yaml"
+  "configs/rebuttal/ablation_mad_secnn.yaml"
+)
+config="${repo_root}/${configurations[configuration_index]}"
+
+mkdir -p "${output_root}/logs"
+exec > >(tee -a "${output_root}/logs/array_${array_index}_${PBS_JOBID:-manual}.log") 2>&1
+cd "${repo_root}"
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib"
+mkdir -p "${MPLCONFIGDIR}"
+
+"${rrp_python}" -c "import torch; print(torch.__version__, torch.cuda.is_available()); assert torch.cuda.is_available()"
+"${rrp_python}" -m ripple_rebuttal.ablation_train \
+  --config "${config}" --split-manifest "${split_manifest}" --repeat "${repeat}" \
+  --output-root "${output_root}" --device cuda --resume

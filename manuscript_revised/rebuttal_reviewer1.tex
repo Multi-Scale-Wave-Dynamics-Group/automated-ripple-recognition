@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\definecolor{reviewercolor}{HTML}{4B286D}
+\definecolor{responsecolor}{HTML}{1B5E20}
+\definecolor{actioncolor}{HTML}{B03A2E}
+\newenvironment{reviewercomment}
+  {\par\medskip\noindent\textcolor{reviewercolor}{\textbf{Reviewer 1:}}\begin{quote}}
+  {\end{quote}}
+\newenvironment{authorresponse}
+  {\par\noindent\textcolor{responsecolor}{\textbf{Response:}}\begin{quote}\slshape}
+  {\end{quote}}
+\newcommand{\manuscriptchange}[1]{\par\noindent\textbf{Change in the revised manuscript:} #1}
+\newcommand{\authoraction}[1]{\par\noindent\textcolor{actioncolor}{\textbf{Author action required before submission:}} #1}
+
+\title{Response to Reviewer 1\\[0.4em]
+\large ``Automated Analysis of Ripple-Scale Gravity Wave Structures in the Mesosphere Using Convolutional Neural Networks''}
+\author{Jiahui Hu et al.}
+\date{}
+
+\begin{document}
+\maketitle
+
+We thank Reviewer 1 for the careful and constructive evaluation. The comments led us to strengthen the algorithm description, quantitative validation, event definitions, sensitivity analysis, and figure presentation. The reviewer's original comments are reproduced below in regular type. Our responses are shown in \textsl{slanted type}.
+
+\section*{Major comments}
+
+\begin{reviewercomment}
+Please insert line numbers the next time.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Line numbering has been enabled in the separate revised manuscript source using the \texttt{lineno} package and \texttt{\textbackslash linenumbers}.
+\manuscriptchange{Line numbering begins immediately after \texttt{\textbackslash begin\{document\}}.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+The overall impression is that the manuscript was put together rather quickly as it shows several deficiencies such as missing references, figures that are not discussed, and misleading statements (see details below).
+\end{reviewercomment}
+\begin{authorresponse}
+We agree that the original presentation was incomplete. We have explicitly referenced the revised daily, seasonal, and local-time figures; added a local-time summary; replaced unsupported lifetime comparisons with a limitation-aware presentation; expanded the CNN and squeeze-and-excitation descriptions; and changed the final section title to ``Discussion and Summary.'' We also created reproducible scripts and source-data tables for the revised metrics and figures.
+\authoraction{The complete bibliography was not supplied. References requested by the reviewer must be verified and added before the literature-related revisions can be described as complete.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+There is a large difference between the number of selected ripple events from the network (952) compared to the manual catalog (720). This difference is explained by a better selection capability of the network. I have several questions regarding this:
+
+\begin{enumerate}[label=(\alph*)]
+\item The authors write that a visual inspection afterwards shows that many additional model detections correspond to weak but coherent banded structures. Can you show examples such that readers can judge for themselves?
+\item Is the change in selection capability caused by the network only, or is it mainly caused by the normalization using MAD? Are the ripples also better visible to the human eye after applying the normalization?
+\item Why is the difference present in one season (autumn) only? Do you have an explanation for that?
+\item Why does this overestimation not occur in the test data set? Are there any comparable patches included in the test data set? If not, what changes would you expect if you include such patches, which are manually marked as non-ripple patches, in the training set and the test set? In other words, how robust is the outcome of the network against changes in the preselected ripple and non-ripple patches?
+\end{enumerate}
+\end{reviewercomment}
+\begin{authorresponse}
+We addressed the four parts separately.
+
+\begin{enumerate}[label=(\alph*)]
+\item A new supplementary figure (Figure S1) shows four high-score detections that are unmatched under the explicitly provisional matcher. Each example includes the source image, MAD-normalized image, model-score contours, manual annotations, timestamp, and score. We call these ``model-only under the provisional matcher,'' rather than confirmed ripples or false positives.
+
+\item Figure S3 compares raw intensity, time-differenced intensity, and the exact MAD-normalized products for representative patches. This allows the visual effect of preprocessing to be judged directly. A causal attribution is not possible from the available artifacts because the network was trained only for MAD-normalized inputs. Applying this model directly to raw inputs would create an uncontrolled distribution shift. A valid ablation requires otherwise identical models trained and evaluated on the same image-level split for each preprocessing condition.
+
+\item Under the provisional event definition, autumn accounts for 683 of 991 excess detections, or 68.9\% of the signed positive excess. Both catalogs contain 35 active autumn days, while the events per active day differ (26.51 automated and 7.00 manual). This identifies where the difference occurs but does not establish a physical cause. We therefore avoid attributing the difference to tides, winds, or gravity-wave activity without independent evidence. Threshold dependence, image quality, training-set composition, and event linking remain possible methodological contributors.
+
+\item The repository contains one recoverable 194-patch validation split, but no independent test prediction export, source-image group identifiers, or hard-negative evaluation. We therefore cannot claim robustness to patch selection. The revision workflow documents a repeated image-level split and hard-negative protocol, but the corresponding results remain ``not run'' until a leakage-free split and authoritative labels are supplied.
+\end{enumerate}
+
+\manuscriptchange{Figures S1--S3 and cautious accompanying text were generated. Proposed replacement text no longer treats every additional detection as proof of superior physical detection capability.}
+\authoraction{The reported totals of approximately 720 manual events, 952 automated events, and 650 overlaps cannot be reproduced from the supplied catalogs using a documented common event definition. The authoritative catalogs and matching output must be supplied before these totals or the claimed 32\% excess are retained.}
+\end{authorresponse}
+
+\section*{Minor comments: Introduction}
+
+\begin{reviewercomment}
+At some points the authors claim that the network is objective or reduces a subjective bias. I find these statements inappropriate as the network is trained with a manual and therefore subjective selection. It should also recall a former subjective bias. Please rephrase these statements.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. A trained network inherits the definition and possible biases of its manual annotations. Its advantage is the reproducible application of a fixed learned decision rule, not objectivity or freedom from bias.
+\manuscriptchange{The proposed terminology uses ``reproducible,'' ``consistent decision rule,'' and ``observer-dependent variability'' and avoids describing the method as objective or unbiased.}
+\authoraction{A final manuscript-wide sweep is required because portions of the current working manuscript retain stronger observer-independence language.}
+\end{authorresponse}
+
+\section*{Minor comments: Methodology}
+
+\begin{reviewercomment}
+There are better references for the height than Hill and Taylor (1991), such as Baker and Stair (1988) and others (von Savigny et al. (2015), Garcia-Comas et al. (2017), W\"ust et al. (2020)).
+\end{reviewercomment}
+\begin{authorresponse}
+We agree that Taylor and Hill (1991) is not the most appropriate source for the nominal OH-layer height. The revised text will use modern, directly relevant OH-emission-height references and will describe 87 km as a nominal altitude rather than a fixed layer height.
+\authoraction{Verified BibTeX records and the preferred reference set must be added because the manuscript bibliography was not supplied.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Can you provide more information regarding the selection of the ripple and non-ripple patches? Are only perfect ripple patches taken, or are they randomly chosen from the whole catalog?
+\end{reviewercomment}
+\begin{authorresponse}
+We agree that the sampling procedure must be stated precisely. The supplied repository contains 526 ripple and 447 non-ripple patches. Ripple patches were centred on manual annotations and background patches were selected from locations without a visible ripple. However, the repository does not preserve source-image identifiers or a complete sampling manifest. We therefore cannot substantiate the previous statement of approximately 1,500 samples per class or state that the samples were drawn randomly from the complete catalog.
+\authoraction{Please confirm whether additional training data exist outside the repository and provide the sampling manifest if the 1,500-per-class statement is to be retained.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+The vanillaCNN is first mentioned below Fig. 2. What is the difference between vanillaCNN and SE-CNN? Is the vanillaCNN used in the following? Otherwise, you might delete these parts from the manuscript.
+\end{reviewercomment}
+\begin{authorresponse}
+We replaced ``vanilla CNN'' with ``baseline CNN.'' The baseline CNN is an ablation comparator that lacks squeeze-and-excitation channel recalibration; the SE-CNN is used for catalog inference. The baseline is retained only to quantify the contribution of the SE mechanism during architecture and training comparison.
+\manuscriptchange{Figure 2 and its caption identify the two models as SE-CNN and baseline CNN and explain their roles.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Can you explain the large drops in the F1 score at some particular epochs?
+\end{reviewercomment}
+\begin{authorresponse}
+The saved histories include validation precision and recall. The largest SE-CNN F1 drops occur at epochs 5, 9, and 11 and are primarily recall-driven: F1 changes by $-0.416$, $-0.346$, and $-0.237$, while recall changes by $-0.320$, $-0.294$, and $-0.201$, respectively. The code applies a random rotation up to 180 degrees to validation samples, so the validation inputs change stochastically between epochs. The small validation set ($n=194$) amplifies this variability. Learning-rate changes alone do not explain all drops.
+\manuscriptchange{Revised Figure 2 shows validation F1, precision, recall, and loss and marks F1 decreases exceeding 0.05. The text identifies stochastic validation augmentation as a methodological concern.}
+\end{authorresponse}
+
+\section*{Minor comments: Results}
+
+\begin{reviewercomment}
+Can you give the criteria for spatial coincidence that have to be fulfilled for the two selections (manual and automated) to be classified as overlapping?
+\end{reviewercomment}
+\begin{authorresponse}
+We agree that both spatial and temporal criteria must be numerical. The legacy frame-level comparison applies one-to-one Hungarian assignment within the same frame with a maximum centroid distance of 20 pixels. The manuscript also refers to merging detections within 8 pixels and linking consecutive frames, but the complete event rule was not found in the legacy implementation. We therefore implemented and clearly labelled a provisional rule: detections are linked when separated by no more than one 2-minute frame and 8 pixels; manual and automated events are matched one-to-one when their time intervals overlap and their mean centroids are within 20 pixels.
+\manuscriptchange{Event recovery is defined as $N_{\mathrm{matched\ manual}}/N_{\mathrm{manual}}$, and automated agreement as $N_{\mathrm{matched\ automated}}/N_{\mathrm{automated}}$.}
+\authoraction{The final 8-pixel/one-frame linker and 20-pixel matcher must be confirmed. The available artifacts do not reproduce the reported 650 overlaps.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Fig. 4 and Fig. 5 are not referenced in the text.
+\end{reviewercomment}
+\begin{authorresponse}
+Corrected. The revised daily-count and seasonal-count figures are explicitly referenced in the Results section.
+\end{authorresponse}
+
+\begin{reviewercomment}
+In Figs. 5--8 the only two colors used are green and red. This may be problematic for people with color blindness.
+\end{reviewercomment}
+\begin{authorresponse}
+Corrected. The revised figures use the Okabe--Ito palette: blue for SE-CNN, orange for manual, black for differences, bluish green for model-only, and vermillion for manual-only. Vector PDF and 600-dpi PNG versions are provided.
+\end{authorresponse}
+
+\begin{reviewercomment}
+I find Fig. 4 hard to read. Maybe two panels above each other instead of one are better.
+\end{reviewercomment}
+\begin{authorresponse}
+Implemented. Revised Figure 4 contains a top panel with manual and automated daily counts and a lower panel with automated-minus-manual differences and a horizontal zero reference line.
+\end{authorresponse}
+
+\begin{reviewercomment}
+Figure 6 is not discussed in the text. Please include the corresponding text or delete the figure.
+\end{reviewercomment}
+\begin{authorresponse}
+We generated local-time source data and a seasonal diagnostic summary. Under the provisional catalog, several manual and automated peak bins differ, while summer has too few manual events for robust interpretation. The revised discussion is descriptive and does not assign a physical cause.
+\authoraction{Final numerical prose requires confirmation of the authoritative event catalog and whether local time means civil time or solar local time.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+The text describing Fig. 7 is not precise enough as at some points the statements are only true for one season or specific situations and not in general. For example, only in autumn does the automated selection show a higher fraction of very short-lived ripples, and the manual selection does not show more long-lived ripples in winter. Please add more text here and improve your statements.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The former comparison is not valid because the manual data do not contain curated event start and end times. The earlier plotting code assigned every manual annotation to the first lifetime bin. We therefore removed general claims about similar lifetime distributions and season-dependent manual/automated differences.
+\manuscriptchange{Revised Figure 7 shows only automated durations produced by the stated provisional linker and identifies them as linking products.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Why are there no manual selections of ripple with lifetimes longer than 5 minutes in Fig. 7?
+\end{reviewercomment}
+\begin{authorresponse}
+This is an artifact of the former plotting code rather than an observational result. Every manual frame annotation was assigned to the first duration bin. The supplied manual catalog cannot establish whether manually identified events exceed 5 minutes.
+\end{authorresponse}
+
+\begin{reviewercomment}
+At the end of the section a statement about the network being more objective is given again. I find this inappropriate as the network is trained with subjective manual selections.
+\end{reviewercomment}
+\begin{authorresponse}
+Agreed. We describe the method as scalable and consistent in applying a learned rule while explicitly acknowledging its dependence on manual labels. We do not claim that the network is objective or unbiased.
+\end{authorresponse}
+
+\section*{Minor comments: Discussion}
+
+\begin{reviewercomment}
+There are again wrong or at least misleading statements about the observation frequencies as a function of lifetime. In total, the amount of detections of very short-lived ripples should be very similar, as only in autumn does the automated selection show a higher fraction (compare Fig. 7).
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Because comparable manual lifetimes are unavailable, the revised interpretation no longer generalizes this seasonal difference or treats the old manual histogram as measured duration data.
+\end{authorresponse}
+
+\begin{reviewercomment}
+The complete discussion section lacks comparisons to other studies. Is it possible to add some comparisons to other studies here?
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The revised Discussion should compare seasonality, typical durations, and propagation characteristics with prior ripple studies rather than directly attributing differences to background winds, tides, or gravity-wave filtering. Differences in site, observing interval, preprocessing, score threshold, and event definition must be considered before physical explanations are proposed.
+\authoraction{The relevant references must be verified and added after the missing bibliography is supplied.}
+\end{authorresponse}
+
+\section*{Items requiring completion before submission}
+
+\begin{authorresponse}
+The revised figures and reproducible analysis directly address the requests concerning F1 drops, example detections, normalization visualization, figure readability, colour palette, local-time source data, explicit matching formulas, and the lifetime-comparison flaw. Before submission, the authors must still: (1) supply independent test predictions and reconcile the split description; (2) identify the authoritative manual, automated, and matched event catalogs; (3) confirm the threshold and event-matching rules; (4) provide or approve a defensible manual-duration definition; (5) restore the bibliography and requested references; and (6) complete the final language sweep removing unsupported physical and observer-independence claims.
+\end{authorresponse}
+
+We again thank Reviewer 1 for comments that substantially improved the transparency and reproducibility of the study.
+
+\end{document}

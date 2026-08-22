@@ -1,0 +1,64 @@
+seed: 731
+output_root: outputs/mad_se_experiment_20260721_v1
+raw_image_root: Nakamura_imager
+patch_manifest: outputs/manifests/reconstructed_patch_manifest.csv
+manual_catalog_path:
+  - ripple_locations2003.dat
+  - ripple_locations2004.dat
+model_output_root: null
+
+input_representation:
+  variable: IMAGEDATA0
+  status: unverified
+  declared_kind: unknown_raw_or_precomputed_difference
+  blocker: NetCDF metadata and repository code do not establish the upstream time-difference equation
+  expected_delta_minutes: 2
+  timestamp_tolerance_seconds: 10
+  signed_difference: true
+  rotation_before_difference: false
+
+normalization:
+  epsilon: 1.0e-6
+  mad_denominator_factor: 8
+  standard_k_candidates: [2, 3, 4, 5, 6, 8, 10, 12, 16]
+  standard_k: null
+  valid_mask_path: null
+
+architecture:
+  channels: [16, 32, 32, 64, 64, 128]
+  kernel_size: 3
+  stride: 1
+  padding: 1
+  pooling_after_layers: [2, 4, 6]
+  se_after_layers: [1, 2, 3, 4, 5, 6]
+  se_reduction: 16
+  classes: 2
+
+splits:
+  repeats: 3
+  fractions: {train: 0.70, validation: 0.15, test: 0.15}
+  seasons:
+    spring: [3, 4, 5]
+    summer: [6, 7, 8]
+    autumn: [9, 10, 11]
+    winter: [12, 1, 2]
+
+training:
+  from_scratch: true
+  batch_size: 64
+  epochs: 30
+  optimizer: adam
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler: step_lr
+  step_size: 10
+  gamma: 0.5
+  early_stopping_patience: 8
+  checkpoint_metric: validation_loss
+
+inference:
+  patch_size: 41
+  stride: 5
+  legacy_threshold: 0.99
+  threshold_selection_split: validation
+  score_map_cache_before_threshold: true
