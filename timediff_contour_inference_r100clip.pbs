@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#PBS -N RRP_diff_r100clip
+#PBS -A UERF0005
+#PBS -q main
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o RRP_timediff_r100clip.log
+
+set -euo pipefail
+
+repo_root="/glade/campaign/univ/uerf0005/scratch/RRP"
+rrp_python="/glade/work/jiahuih/conda-envs/RRP_env/bin/python"
+output_root="${repo_root}/outputs/manual_location_validation_20260722"
+
+source /glade/campaign/univ/uerf0005/.venv/bin/activate
+cd "${repo_root}"
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/rrp-matplotlib-${PBS_JOBID:-interactive}"
+mkdir -p "${MPLCONFIGDIR}" "${output_root}/logs"
+exec > >(tee -a "${output_root}/logs/timediff_r100clip_${PBS_JOBID:-manual}.log") 2>&1
+
+"${rrp_python}" -u -c "import torch; print('cuda', torch.cuda.is_available(), 'devices', torch.cuda.device_count()); assert torch.cuda.is_available()"
+"${rrp_python}" -u scripts/infer_timediff_contours.py \
+  --manual-annotations "${output_root}/manual_location_overlay_manifest.csv" \
+  --frame-manifest "${output_root}/frame_overlay_manifest.csv" \
+  --image-manifest "${repo_root}/outputs/manual_validation/prepared/image_manifest.csv" \
+  --checkpoint "${repo_root}/previous_weight/best_model_RippleSEModel.pth" \
+  --output-root "${output_root}" \
+  --device cuda \
+  --batch-size 4096 \
+  --threshold 0.95 \
+  --minimum-area 100 \
+  --maximum-eccentricity 0.95 \
+  --roi-radius 100 \
+  --roi-center-x 212.5 \
+  --roi-center-y 203.5 \
+  --roi-handling clip \
+  --output-tag 095_r100clip

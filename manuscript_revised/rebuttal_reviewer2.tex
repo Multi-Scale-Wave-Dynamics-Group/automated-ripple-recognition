@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\definecolor{reviewercolor}{HTML}{4B286D}
+\definecolor{responsecolor}{HTML}{1B5E20}
+\definecolor{actioncolor}{HTML}{B03A2E}
+\newenvironment{reviewercomment}
+  {\par\medskip\noindent\textcolor{reviewercolor}{\textbf{Reviewer 2:}}\begin{quote}}
+  {\end{quote}}
+\newenvironment{authorresponse}
+  {\par\noindent\textcolor{responsecolor}{\textbf{Response:}}\begin{quote}\slshape}
+  {\end{quote}}
+\newcommand{\manuscriptchange}[1]{\par\noindent\textbf{Change in the revised manuscript:} #1}
+\newcommand{\authoraction}[1]{\par\noindent\textcolor{actioncolor}{\textbf{Author action required before submission:}} #1}
+
+\title{Response to Reviewer 2\\[0.4em]
+\large ``Automated Analysis of Ripple-Scale Gravity Wave Structures in the Mesosphere Using Convolutional Neural Networks''}
+\author{Jiahui Hu et al.}
+\date{}
+
+\begin{document}
+\maketitle
+
+We thank Reviewer 2 for the careful and constructive evaluation. The comments led us to expand the algorithm description, clarify the physical interpretation of ripple-scale structures, strengthen the quantitative validation, and improve the figures and discussion. The reviewer's original comments are reproduced below in regular type. Our responses are shown in \textsl{slanted type}.
+
+\section*{Major points}
+
+\begin{reviewercomment}
+This manuscript is intended for publication in AMT. The focus of AMT is on new measurements, methods, algorithms, etc. The manuscript's innovative aspect is its use of a machine learning approach to derive small-scale wave structures (ripples) from OH airglow measurements. Consequently, the focus is on the algorithm. It would be helpful for readers and other airglow scientists operating similar instruments who might want to apply this or a similar approach if the algorithm were described in more detail and in an easier-to-follow way.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The Methodology now identifies the convolutional filter counts, $3\times3$ kernels, stride, padding, batch normalization, ReLU activations, pooling locations, fully connected classifier, and the squeeze, excitation, and channel-scaling operations. It also documents the 41$\times$41 patch size, 5-pixel sliding-window stride, normalization equation, and distinction between catalog and visualization score thresholds. The meanings of channel, feature map, $C$, $H$, $W$, ReLU, and sigmoid gating are introduced with the architecture.
+\manuscriptchange{The architecture and SE-block sections were expanded, and revised Figure 2 distinguishes the SE-CNN from the baseline CNN.}
+\authoraction{The final manuscript still needs an author-confirmed training split, event-linking implementation, and camera analysis mask.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Even though the focus is on the algorithm and the results do not provide more information than has already been extracted manually, the discussion could be improved. There is no comparison with other publications, and statements are not supported by citations. Consequently, readers may get the impression that the discussion was prepared rather hastily. A similar impression is given by the results section. Figures 4 and 5 are described but not referenced in the text. Figure 6 is not described at all (or I was not able to attribute the description to the figure), and for Figure 7 it seems that either a different figure is described or important information is missing.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Figures 4--6 are now explicitly referenced, Figure 6 has a dedicated descriptive summary, and Figure 7 has been replaced by a limitation-aware automated-duration figure. The old manual lifetime histogram was not based on measured durations: its plotting code assigned every manual annotation to the first bin. The revised Discussion separates methodological findings from physical interpretation and will compare the results with prior studies while accounting for differences in site, period, preprocessing, threshold, and event definition.
+\authoraction{The requested literature comparison cannot be finalized until the missing bibliography and verified BibTeX records are available.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Finally, ripple structures have long been interpreted as part of the gravity-wave breaking process. Li et al. (2017) demonstrated that these small-scale wave structures can also be secondary waves. These authors used not only airglow images but also additional measurements. Since such measurements are unavailable at most airglow observation sites, it is not possible, as far as I am aware, to discriminate between instability features and secondary gravity waves based on horizontal wavelength alone. The manuscript neglects the possibility that small-scale waves may be secondary waves. This should be mentioned.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Horizontal wavelength and image morphology alone do not uniquely distinguish instability structures from secondary gravity waves. The classifier's target should therefore be described as ``ripple-scale structures,'' while physical attribution requires complementary measurements such as winds, temperature, or multi-instrument observations.
+\manuscriptchange{The proposed framing separates morphological detection from physical origin and avoids equating every detected ripple-scale structure with gravity-wave breaking.}
+\authoraction{The verified Li et al. (2017) citation must be inserted, and the remaining abstract, Introduction, and Discussion phrases that identify all ripples as instability signatures must be revised.}
+\end{authorresponse}
+
+\section*{Detailed comments: General}
+
+\begin{reviewercomment}
+Line numbering would have facilitated the review.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Line numbering has been enabled using the \texttt{lineno} package and \texttt{\textbackslash linenumbers}.
+\end{authorresponse}
+
+\section*{Detailed comments: Introduction---Formal}
+
+\begin{reviewercomment}
+Parentheses around citations are occasionally missing (e.g., page 2, end of first paragraph: Fritts and Alexander (2003)).
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Narrative citation commands will be used only when the author name is grammatically part of the sentence; otherwise the citations will be parenthetical.
+\authoraction{A final citation-format sweep must be performed after the bibliography is restored.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Abbreviations are not always defined (e.g., YOLO, ASI, CCD).
+\end{reviewercomment}
+\begin{authorresponse}
+Agreed. Each abbreviation will be expanded at first use: You Only Look Once (YOLO), all-sky imager or imaging (ASI), and charge-coupled device (CCD).
+\authoraction{These expansions must still be inserted consistently in the working manuscript.}
+\end{authorresponse}
+
+\section*{Detailed comments: Introduction---Content}
+
+\begin{reviewercomment}
+As mentioned above, ripples are not necessarily part of the gravity-wave breaking process; they can also be secondary gravity waves, as demonstrated by Li et al. (2017). Please clarify this.
+\end{reviewercomment}
+\begin{authorresponse}
+Agreed. The revised framing will explicitly state that the image classifier identifies morphology and cannot determine the physical generation mechanism from horizontal wavelength alone. Ripple-scale structures may be associated with instability, gravity-wave breaking, or secondary wave generation, and distinguishing these cases requires additional observations.
+\end{authorresponse}
+
+\begin{reviewercomment}
+There are relatively few studies using machine learning to extract small-scale waves from airglow images. To my knowledge, there are three such studies:
+\begin{itemize}
+\item Lai et al. (2019),
+\item Prasad et al. (2025),
+\item W\"ust et al. (2026).
+\end{itemize}
+It would be worthwhile to mention all three studies and compare your approach (perhaps in the Introduction) and results (perhaps in the Discussion) with theirs.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The revised Introduction will compare the present patch-classification SE-CNN with the machine-learning airglow approaches identified by the reviewer, and the Discussion will compare their validation targets and outputs cautiously. Prasad et al. (2025) is already discussed in the working text; Lai et al. (2019) and W\"ust et al. (2026) require verified bibliographic records.
+\authoraction{Add and verify the three references in the missing bibliography.}
+\end{authorresponse}
+
+\section*{Detailed comments: Methodology---Formal}
+
+\begin{reviewercomment}
+Figures 3 and parts of Figure 4 are difficult to interpret in print. Increasing line thickness and symbol size would improve readability. The white line on a black-and-white background should also be reconsidered.
+\end{reviewercomment}
+\begin{authorresponse}
+Implemented. Revised Figure 3 uses thicker gray, bluish-green, and blue score contours with larger orange manual markers and blue model markers. Revised Figure 4 uses larger markers and two stacked panels. White contours and red/green-only distinctions have been removed.
+\end{authorresponse}
+
+\section*{Detailed comments: Methodology---Content}
+
+\begin{reviewercomment}
+Section 2.1: Taylor and Hill (1991) did not investigate the OH airglow layer height. More appropriate references include:
+\begin{itemize}
+\item Baker and Stair (1988),
+\item Shepherd et al. (2006),
+\item von Savigny (2015),
+\item W\"ust et al. (2020).
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The nominal OH-layer altitude will be supported with directly relevant OH-emission-height literature and will be described as variable rather than fixed.
+\authoraction{The references must be verified and added after the bibliography is supplied.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+The abstract states that time-difference images are used, but this is not explained in Section 2.1. Please clarify and discuss which waves are enhanced or suppressed by this procedure.
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. Frame differencing acts as a temporal high-pass operation: static and slowly varying backgrounds are suppressed, whereas structures that change or translate between frames are enhanced. The response depends on cadence and apparent phase speed. Slowly evolving structures may be attenuated, while rapid motion can produce paired positive/negative signatures or decorrelation. Time differencing therefore changes the effective selection function and must be documented as part of the measurement method.
+\authoraction{Confirm the production differencing convention, including reference frame, interval, and sign, before inserting the definitive equation.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Equation (1): Is the median computed over space, time, or both?
+\end{reviewercomment}
+\begin{authorresponse}
+The recoverable normalization code computes the median and MAD spatially over the pixels of each input image or patch; it does not compute a temporal median. The final text will specify the exact array level used by the production pipeline so that training and inference are described consistently.
+\end{authorresponse}
+
+\begin{reviewercomment}
+Please specify the all-sky camera field-of-view diameter and maximum zenith angle to help readers estimate the physical dimensions corresponding to the 41 $\times$ 41 pixel patches.
+\end{reviewercomment}
+\begin{authorresponse}
+The camera has a nominal 180-degree fisheye field of view. However, the scientifically usable zenith-angle mask and pixel-to-kilometre calibration were not present in the supplied files. Because fisheye projection makes the physical patch size position-dependent, we do not assign a single kilometre dimension without the calibration.
+\authoraction{Provide the camera projection and analysis-mask maximum zenith angle. The final manuscript should report either a position-dependent scale or the range over the retained analysis region.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Section 2.2 requires a substantially clearer explanation of the neural network for readers unfamiliar with machine learning. For example:
+\begin{itemize}
+\item Explain ``channel'' and ``feature.''
+\item Describe the filters used.
+\item Define ReLU.
+\item Explain the variables $C$, $H$, and $W$.
+\item Provide references introducing CNNs and justifying design choices.
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+The expanded architecture text defines a channel as one learned feature map; $C$ is the number of feature maps and $H$ and $W$ are their spatial dimensions. Each learned convolutional filter produces a feature map, and ReLU applies $\max(0,x)$ elementwise. The manuscript now lists filter counts, kernel sizes, stride, padding, pooling, and SE operations.
+\authoraction{Verified general CNN and architecture references must be added to the missing bibliography.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Figure 2: The term ``vanilla CNN'' appears before being explained (and contains a spelling error). Additionally, the low F1 scores during some epochs are intriguing. Are they caused by low precision, low recall, or both?
+\end{reviewercomment}
+\begin{authorresponse}
+We replaced ``vanilla CNN'' with ``baseline CNN'' and explain that it is the non-SE architecture comparator. The largest SE-CNN F1 drops occur at epochs 5, 9, and 11 and are primarily recall-driven. The validation code also applies a random rotation up to 180 degrees, so validation inputs change stochastically between epochs; the small validation set ($n=194$) amplifies this variability.
+\manuscriptchange{Revised Figure 2 shows F1, precision, recall, and validation loss and marks sharp F1 decreases.}
+\end{authorresponse}
+
+\section*{Detailed comments: Results and Discussion---Formal}
+
+\begin{reviewercomment}
+Figures 5--8 use red and green, which are not ideal for readers with colour vision deficiencies.
+\end{reviewercomment}
+\begin{authorresponse}
+Corrected. All revised figures use the Okabe--Ito palette: blue for SE-CNN, orange for manual, black for differences, bluish green for model-only, and vermillion for manual-only. PDF and 600-dpi PNG outputs are provided.
+\end{authorresponse}
+
+\begin{reviewercomment}
+Figures 4--6 are not explicitly referenced in the text.
+\end{reviewercomment}
+\begin{authorresponse}
+Corrected. Revised Figures 4--6 are explicitly referenced in the Results section.
+\end{authorresponse}
+
+\section*{Detailed comments: Results and Discussion---Content}
+
+\begin{reviewercomment}
+The CNN outputs detection probabilities, and ripples above 70\% probability are retained. Were the training labels probabilistic? If not, how should these probabilities be interpreted?
+\end{reviewercomment}
+\begin{authorresponse}
+The training labels are binary. The softmax or sigmoid output is therefore treated as a model score for ranking and thresholding, not automatically as a calibrated probability of physical ripple occurrence. No reliability diagram, Brier score, or expected calibration error is available. We consequently use ``model score'' in the proposed replacement text. Scores of 0.70 and 0.85 are visualization thresholds; the final catalog threshold must be confirmed.
+\end{authorresponse}
+
+\begin{reviewercomment}
+Please compare the results with previous studies, including:
+\begin{itemize}
+\item Yue et al. (2010),
+\item Suzuki et al. (2011),
+\item Rourke et al. (2017),
+\item W\"ust et al. (2026).
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The comparison should explicitly consider site, years sampled, instrument characteristics, preprocessing, ripple definition, threshold, and event linking. Current event-level results are provisional, so we do not interpret disagreement as physical until the authoritative catalog is recovered.
+\authoraction{Add verified references and complete the quantitative comparison after the event definition and catalogs are finalized.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Figure 5
+\begin{itemize}
+\item Yue et al. (2010) and W\"ust et al. (2026) do not report a pronounced autumn/winter maximum. How do these differences compare with the present results?
+\item The CNN detects more ripples than manual identification only during autumn. Can the authors explain this seasonal bias?
+\item Please define which months correspond to each season.
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+The revised analysis defines spring as March--May, summer as June--August, autumn as September--November, and winter as December--February. Under the provisional event rule, autumn contributes 683 of 991 positive automated-minus-manual detections (68.9\%). Both provisional catalogs have 35 active autumn days, while events per active day differ. This quantifies the discrepancy but does not identify its cause. Cross-study differences may reflect site, coverage, image quality, preprocessing, thresholds, or event definitions; we therefore avoid a dynamical explanation without independent evidence.
+\authoraction{The seasonal comparison must be updated after the final event catalog is confirmed, and the requested references must be added.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Figure 6
+\begin{itemize}
+\item This figure is not described in the manuscript.
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+A seasonal local-time source table and diagnostic summary have been generated. The revised discussion will report descriptive peak bins and sample sizes and flag low-count seasons rather than assign physical causes.
+\authoraction{Final numerical prose awaits the authoritative event definition and a decision on civil versus solar local time.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+Figure 7
+\begin{itemize}
+\item Manual detections do not exceed 5 minutes, making the statement that both distributions are similar somewhat misleading.
+\item Ripples are generally expected to persist for about 10 minutes. Why are some events much longer?
+\item The claim that manual detections show a higher fraction of long-duration winter events is not obvious from the figure.
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The former manual distribution was not a duration measurement: the plotting code assigned all manual annotations to its first bin. Under the provisional automated linker, 50 automated tracks exceed 5 minutes, but these durations are algorithmic linking products rather than independently verified continuous physical events. Long tracks may represent a persistent structure, merging, or repeated association of nearby detections. We therefore removed claims that the manual and automated lifetime distributions are similar and removed the unsupported winter-duration interpretation.
+\manuscriptchange{Revised Figure 7 shows automated linked durations only and states why comparable manual durations are unavailable.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+The discussion attributes seasonal ripple occurrence to atmospheric background conditions, gravity-wave activity, and tides. However:
+\begin{itemize}
+\item Ripples may also be secondary gravity waves.
+\item Other studies report different seasonal behaviour.
+\item Evidence supporting claims regarding tidal and gravity-wave activity should be provided.
+\end{itemize}
+\end{reviewercomment}
+\begin{authorresponse}
+We agree. The proposed revision separates observed image morphology from physical origin and removes unsupported causal attribution. Seasonal patterns are described as catalog-dependent observational results. Distinguishing instability features from secondary waves, or attributing occurrence to winds and tides, requires additional observations that are not available in this study.
+\authoraction{The remaining causal statements in the working Discussion must be replaced before submission.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+The event recovery rate is stated to be 90\%, but this metric is not defined.
+\end{reviewercomment}
+\begin{authorresponse}
+Event recovery is defined as the number of unique manual events matched to an automated event divided by the total number of manual events, $N_{\mathrm{matched\ manual}}/N_{\mathrm{manual}}$. Automated agreement is separately defined as $N_{\mathrm{matched\ automated}}/N_{\mathrm{automated}}$. Matching must be one-to-one so that repeated detections cannot inflate recovery.
+\authoraction{The 90\% value must not be retained until the authoritative 650 matches and final event-linking/matching rules are recovered.}
+\end{authorresponse}
+
+\begin{reviewercomment}
+I recommend changing the title of the final section from ``Discussion'' to ``Discussion and Summary.''
+\end{reviewercomment}
+\begin{authorresponse}
+Implemented. The final section is now titled ``Discussion and Summary.''
+\end{authorresponse}
+
+\section*{Items requiring completion before submission}
+
+\begin{authorresponse}
+The revised figures and reproducible analysis directly address the requests concerning algorithm detail, F1 drops, score interpretation, figure readability, colour palette, local-time source data, matching formulas, and the lifetime-comparison flaw. Before submission, the authors must still: (1) supply independent test predictions and reconcile the split description; (2) identify the authoritative event catalogs and matching output; (3) confirm the threshold and event-linking criteria; (4) provide or approve a defensible manual-duration definition; (5) restore the bibliography and requested references; (6) provide camera projection and zenith-angle information; and (7) finish revising unsupported physical-attribution language.
+\end{authorresponse}
+
+We again thank Reviewer 2 for comments that substantially improved the methodological clarity and scientific caution of the study.
+
+\end{document}

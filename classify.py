@@ -55,7 +55,6 @@ print(f"Found {len(ncfiles)} files")
 
 # --- Ripple list (labels) ---
 ripple_list = np.loadtxt(f"ripple_locations{year}.dat")  # id, x, y
-print(ripple_list)
 fn_list, ripple_loc, softmax_list = [], [], []
 patch_count = 0
 

@@ -1,0 +1,5 @@
+image_id,season,month,year,local_time_bin,quality_control_status,exclusion_reason
+i0,autumn,9,2024,22,valid,
+i1,autumn,9,2024,22,valid,
+i2,autumn,9,2024,22,excluded_cloud,cloud
+i3,winter,12,2024,23,valid,

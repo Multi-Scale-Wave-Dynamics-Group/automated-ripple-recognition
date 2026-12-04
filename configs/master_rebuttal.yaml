@@ -1,0 +1,27 @@
+run_id: master_rebuttal_20260721_v1
+seed: 731
+output_root: outputs/master_rebuttal_20260721_v1
+previous_output_root: outputs
+raw_image_root: Nakamura_imager
+patch_manifest: outputs/reconstructed_ablation_corrected/manifests/reconstructed_patch_manifest.csv
+split_manifest: outputs/reconstructed_ablation_corrected/manifests/night_splits_9814fc39f293.csv
+manual_catalog_paths: [ripple_locations2003.dat, ripple_locations2004.dat]
+score_map_root: outputs/manual_validation/inference/score_cache
+checkpoint_root: outputs/reconstructed_ablation_corrected/runs
+coordinate_version: canonical_xy_v2_corrected_426_reflection_swap
+frame_colocation:
+  score_threshold: 0.99
+  manual_support_pixels: 41
+  criterion: component_mask_intersects_manual_support
+splits:
+  repeats: 3
+  fractions: {train: 0.70, validation: 0.15, test: 0.15}
+  group_by_night: true
+  group_by_event_where_available: true
+event_definition:
+  status: EVENT_LEVEL_COMPARISON_NOT_SUPPORTED
+  blocker: manual_event_ids_and_durations_unavailable
+human_labels:
+  status: REVIEWER_A_LEGACY_FRAME_PILOT_COMPLETE
+  scope: 24_frame_candidates_from_manual_positive_frames
+  blocker: reviewer_B_and_adjudication_pending; event_level_candidate_review_pending

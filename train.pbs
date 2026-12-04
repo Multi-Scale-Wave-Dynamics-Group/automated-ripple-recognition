@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N RRP_train
+#PBS -A UERF0005
+#PBS -q main
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o RRP_train.log
+
+module purge
+module load ncarenv/23.09 intel-oneapi/2023.2.1 craype/2.7.23 cray-mpich/8.1.27
+module load nvhpc/24.1
+module load cuda/11.8
+module load conda
+
+conda activate RRP_env
+
+cd /glade/campaign/univ/uerf0005/scratch/RRP/
+torchrun --nproc_per_node=4 train.py
+
+conda deactivate

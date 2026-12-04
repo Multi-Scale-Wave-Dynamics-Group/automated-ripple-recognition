@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#PBS -N RRP_season_sum
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -l select=1:ncpus=2:mem=16GB
+#PBS -l place=shared
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -o RRP_seasonal_sweep_summary.log
+
+set -euo pipefail
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+experiment_root="${EXPERIMENT_ROOT:-${repo_root}/outputs/reconstructed_ablation_corrected}"
+seasonal_output="${SEASONAL_OUTPUT:-${repo_root}/outputs/seasonal_audit}"
+cd "${repo_root}"; export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib" XDG_CACHE_HOME="${TMPDIR:-/tmp}/cache"; mkdir -p "$MPLCONFIGDIR" "$XDG_CACHE_HOME"
+"${rrp_python}" -m ripple_rebuttal.seasonal_sweep_summary --root "${experiment_root}/seasonal_linker_sweeps" --seasonal-output "${seasonal_output}"

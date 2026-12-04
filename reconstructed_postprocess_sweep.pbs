@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#PBS -N RRP_val_sweep
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -J 0-11%4
+#PBS -l select=1:ncpus=4:mem=32GB
+#PBS -l place=shared
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o RRP_reconstructed_postprocess_sweep.log
+
+set -euo pipefail
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+array_index="${PBS_ARRAY_INDEX:?PBS_ARRAY_INDEX is required}"
+repeat="$((array_index / 4))"; configuration_index="$((array_index % 4))"; seed="$((731 + repeat))"
+normalizations=(standard mad standard mad); architectures=(vanilla vanilla secnn secnn)
+normalization="${normalizations[configuration_index]}"; architecture="${architectures[configuration_index]}"
+run_name="${normalization}_${architecture}_seed${seed}"
+experiment_root="${EXPERIMENT_ROOT:-${repo_root}/outputs/reconstructed_ablation}"
+prepared_root="${PREPARED_ROOT:-${repo_root}/outputs/manual_validation/prepared}"
+run_root="${experiment_root}/deployment_validation/repeat_${repeat}/${run_name}"
+output="${experiment_root}/postprocess_sweeps/repeat_${repeat}/${run_name}"
+mkdir -p "${output}/logs"
+exec > >(tee -a "${output}/logs/job_${PBS_JOBID:-manual}.log") 2>&1
+cd "${repo_root}"
+"${rrp_python}" -m ripple_rebuttal.postprocess_sweep_real \
+  --run-root "${run_root}" --prepared "${prepared_root}" --output "${output}" \
+  --height 408 --width 426 --minimum-area 100 --maximum-eccentricity 0.95

@@ -1,0 +1,1 @@
+{"name":"hard_negative","fractions":[0.25,0.50],"default_fraction":0.50,"replace_random_negatives":true,"keep_total_negative_count_constant":true,"required_consensus_label":"clear_non_ripple_or_artifact","exclude_labels":["ambiguous","insufficient_data","duplicate_or_fragment"],"training_split_only":true,"disjoint_challenge_set":true,"seed":1731}

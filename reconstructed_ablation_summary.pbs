@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#PBS -N RRP_ablation_summary
+#PBS -A UERF0005
+#PBS -q develop
+#PBS -l select=1:ncpus=4:mem=16GB
+#PBS -l place=shared
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -o RRP_reconstructed_ablation_summary.log
+
+set -euo pipefail
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+cd "${repo_root}"
+"${rrp_python}" -m ripple_rebuttal.ablation_summary \
+  --run-root outputs/reconstructed_ablation/runs \
+  --output outputs/reconstructed_ablation/summary --expected-runs 12

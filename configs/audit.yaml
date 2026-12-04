@@ -1,0 +1,63 @@
+seed: 731
+
+paths:
+  repo_root: .
+  raw_image_root: Nakamura_imager
+  difference_image_root: null
+  normalized_image_root: null
+  score_map_root: outputs/manual_validation/inference/score_cache/e534505e4df62e5a
+  manual_catalog_path:
+    - ripple_locations2003.dat
+    - ripple_locations2004.dat
+  automated_catalog_path: null
+  model_checkpoint: previous_weight/best_model_RippleSEModel.pth
+  output_root: outputs/ripple_audit_20260721_v1
+
+coordinate:
+  canonical: zero-based x=column left-to-right; y=row top-to-bottom; image[y,x]; upper-left origin
+  manual_source_indexing: one-based
+  manual_archive_transform: x=width-source_y; y=width-source_x
+  image_rotation: scipy.ndimage.rotate(image,90,reshape=false)
+
+frame_detection:
+  image_height: 408
+  image_width: 426
+  patch_size: 41
+  sliding_window_stride: 5
+  model_score_threshold: 0.99
+  valid_field_of_view_mask: unavailable
+  minimum_positive_window_count: 1
+  minimum_cluster_area: 100
+  maximum_eccentricity: 0.95
+  within_frame_merge_distance: null
+  within_frame_rule: 8-connected components of reconstructed score > threshold
+  edge_handling: fully contained windows; interpolation extrapolates endpoint values
+  score_map_reconstruction_method: legacy linear interpolation plus separable interior Hamming smoothing
+
+event_building:
+  cadence_minutes: 2
+  maximum_missing_frames: 0
+  maximum_centroid_displacement: 8
+  minimum_spatial_overlap: 0
+  overlap_dilation_pixels: 0
+  split_merge_handling: globally nearest one-to-one continuation per frame; conflicts flagged
+  minimum_event_duration_minutes: 2
+  minimum_frame_count: 1
+
+matching:
+  minimum_temporal_overlap_fraction: 0.5
+  maximum_timestamp_separation_minutes: 0
+  centroid_distance_threshold: 20
+  manual_support_box_size: 41
+  minimum_spatially_corresponding_frames: 1
+  minimum_spatial_match_fraction: 0.5
+  assignment: maximum-weight bipartite one-to-one
+
+sensitivity:
+  matching_distance_pixels: [15, 20, 25]
+  annotation_support_radii_pixels: [15, 20, 25]
+
+review:
+  maximum_review_candidates: 240
+  pilot_size: 25
+  crop_size: 121

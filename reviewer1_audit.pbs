@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#PBS -N reviewer1_audit
+#PBS -A UERF0005
+#PBS -q main
+#PBS -l select=1:ncpus=4:mem=16GB
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o reviewer1_audit.log
+
+set -euo pipefail
+
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+output_root="${OUTPUT_ROOT:-${repo_root}/outputs}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+
+cd "${repo_root}"
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/rrp-matplotlib-${PBS_JOBID:-interactive}"
+mkdir -p "${MPLCONFIGDIR}" "${output_root}/logs"
+
+"${rrp_python}" -m rebuttal_audit complete-missing \
+  --repo-root "${repo_root}" --output-root "${output_root}"
+"${rrp_python}" -m unittest discover -s tests -v \
+  > "${output_root}/logs/reviewer1_tests_${PBS_JOBID:-interactive}.log" 2>&1
+
+# This audit job intentionally performs no model training. The separate
+# patch-robustness command exits BLOCKED_HUMAN_REVIEW until eligible labels exist.

@@ -1,0 +1,73 @@
+paths:
+  manuscript_source: template_arxiv.tex
+  # Author confirmation is required before treating either derived file as the
+  # authoritative manuscript catalog. Two raw manual files are listed below.
+  manual_catalog: null
+  manual_catalog_candidates:
+    - ripple_locations2003.dat
+    - ripple_locations2004.dat
+  automated_catalog: null
+  automated_catalog_candidate: ripple_stats/ripple_region_stats_matched.csv
+  patch_test_predictions: null
+  training_log: runs/RippleSE_20260311_190038/metrics.csv
+  baseline_training_log: runs/RippleCNN_20260311_190104/metrics.csv
+  raw_image_dir: Nakamura_imager
+  difference_image_dir: ALOASI_imager/Original_NC
+  normalized_image_dir: cropped_ripples_mm_norm
+  probability_map_dir: .
+  figure_output_dir: revision_outputs/figures
+  metric_output_dir: revision_outputs/metrics
+  table_output_dir: revision_outputs/tables
+
+event_matching:
+  # The existing code performs same-frame one-to-one centroid matching within
+  # 20 pixels. Retain null manuscript tolerances until the author confirms the
+  # intended event-level definition.
+  temporal_tolerance_minutes: null
+  spatial_tolerance_pixels: null
+  spatial_tolerance_km: null
+  iou_threshold: null
+  max_frame_gap: 1
+  merge_distance_pixels: 8
+  cadence_minutes: 2
+  inferred_existing_same_frame_distance_pixels: 20
+  needs_author_confirmation: true
+
+detection:
+  catalog_threshold: 0.99
+  visualization_thresholds: [0.99]
+  threshold_sweep: [0.70, 0.80, 0.85, 0.90, 0.95, 0.97, 0.99]
+  # Existing derived catalogs were produced by code currently set to 0.90;
+  # classify.py and classify_new.py currently use 0.97.
+  inferred_existing_catalog_threshold: 0.90
+
+seasons:
+  spring: [3, 4, 5]
+  summer: [6, 7, 8]
+  autumn: [9, 10, 11]
+  winter: [12, 1, 2]
+
+figures:
+  dpi: 600
+  save_pdf: true
+  save_png: true
+  color_model: "#0072B2"
+  color_manual: "#E69F00"
+  color_difference: "#000000"
+  color_model_only: "#009E73"
+  color_manual_only: "#D55E00"
+  color_uncertain: "#999999"
+  linewidth: 1.8
+  marker_size: 30
+  font_size: 9
+
+manuscript_reported:
+  patch_accuracy: 0.92
+  patch_precision: 0.89
+  patch_recall: 0.93
+  patch_f1: 0.91
+  manual_events_approx: 720
+  automated_events_approx: 952
+  matched_events_approx: 650
+  daily_pearson_r: 0.84
+  daily_p_less_than: 0.001

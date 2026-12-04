@@ -1,6 +1,7 @@
 # Automated Ripple Recognition (RRP-NET)
 
-Deep-learning framework for automatic detection of ripple-scale gravity wave instabilities in mesospheric OH airglow imagery.
+RRP-NET is a deep-learning and analysis framework for detecting ripple-scale
+gravity-wave instabilities in mesospheric OH airglow imagery.
 
 This repository implements the Ripple Recognition Pipeline (RRP-NET), combining convolutional neural networks (CNNs), squeeze-and-excitation (SE) mechanisms, and post-processing analysis to detect and characterize ripple structures associated with atmospheric instabilities.
 
@@ -21,5 +22,3 @@ This framework supports:
 - Event-level statistical analysis
 
 ---
-
-## Repository Structure

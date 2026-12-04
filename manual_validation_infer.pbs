@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+#PBS -N RRP_manual
+#PBS -A UERF0005
+#PBS -q main
+#PBS -J 0-59%4
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o RRP_manual_validation.log
+
+set -euo pipefail
+
+repo_root="${REPO_ROOT:-/glade/campaign/univ/uerf0005/scratch/RRP}"
+rrp_python="${RRP_PYTHON:-/glade/work/jiahuih/conda-envs/RRP_env/bin/python}"
+prepared_root="${PREPARED_ROOT:-${repo_root}/outputs/manual_validation/prepared}"
+inference_root="${INFERENCE_ROOT:-${repo_root}/outputs/manual_validation/inference}"
+checkpoint="${CHECKPOINT_PATH:-${repo_root}/previous_weight/best_model_RippleSEModel.pth}"
+batch_size="${INFERENCE_BATCH_SIZE:-4096}"
+threshold="${MODEL_SCORE_THRESHOLD:-0.90}"
+minimum_area="${MINIMUM_REGION_AREA:-100}"
+maximum_eccentricity="${MAXIMUM_ECCENTRICITY:-0.95}"
+array_index="${PBS_ARRAY_INDEX:?PBS_ARRAY_INDEX is required}"
+
+mkdir -p "${inference_root}/logs"
+job_id="${PBS_JOBID:-manual}"
+log_path="${inference_root}/logs/night_${array_index}_${job_id}.log"
+exec > >(tee -a "${log_path}") 2>&1
+
+cd "${repo_root}"
+night="$(awk -F, -v target="${array_index}" 'NR > 1 && $1 == target {gsub(/\r/, "", $2); print $2}' "${prepared_root}/night_manifest.csv")"
+if [[ -z "${night}" ]]; then
+  echo "No night found for array index ${array_index}" >&2
+  exit 2
+fi
+
+echo "Job ${job_id}; array index ${array_index}; night ${night}; host $(hostname)"
+"${rrp_python}" -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'devices', torch.cuda.device_count()); assert torch.cuda.is_available()"
+"${rrp_python}" -m ripple_rebuttal.manual_validation infer-night \
+  --manifest "${prepared_root}/image_manifest.csv" \
+  --night "${night}" \
+  --checkpoint "${checkpoint}" \
+  --output "${inference_root}" \
+  --batch-size "${batch_size}" \
+  --threshold "${threshold}" \
+  --minimum-area "${minimum_area}" \
+  --maximum-eccentricity "${maximum_eccentricity}" \
+  --device cuda
+
+echo "Completed night ${night} at $(date -u +%Y-%m-%dT%H:%M:%SZ)"

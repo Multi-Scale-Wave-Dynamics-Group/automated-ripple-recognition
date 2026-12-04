@@ -1,0 +1,25 @@
+#!/bin/bash -l
+#PBS -N ripple_event_review
+#PBS -A UERF0005
+#PBS -q main
+#PBS -J 0-19%4
+#PBS -l select=1:ncpus=2:mem=16GB
+#PBS -l walltime=03:00:00
+#PBS -j oe
+
+set -euo pipefail
+
+cd "${PBS_O_WORKDIR:?PBS_O_WORKDIR is required}"
+: "${RIPPLE_AUDIT_PYTHON:?Set RIPPLE_AUDIT_PYTHON to the project Python executable}"
+
+export MPLCONFIGDIR="${TMPDIR:?TMPDIR is required}/matplotlib"
+export XDG_CACHE_HOME="${TMPDIR}/cache"
+mkdir -p "$MPLCONFIGDIR" "$XDG_CACHE_HOME"
+
+batch_size=500
+start=$((PBS_ARRAY_INDEX * batch_size))
+
+"$RIPPLE_AUDIT_PYTHON" -m ripple_audit make-review-packages \
+    --config configs/event_audit.yaml \
+    --package-start "$start" \
+    --package-count "$batch_size"

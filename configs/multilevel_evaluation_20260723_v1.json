@@ -1,0 +1,89 @@
+{
+  "evaluation_id": "multilevel_evaluation_20260723_v1",
+  "random_seed": 731,
+  "paths": {
+    "raw_image_root": "Nakamura_imager",
+    "manual_catalogs": [
+      "ripple_locations2003.dat",
+      "ripple_locations2004.dat"
+    ],
+    "historical_patch_root": "rippleData",
+    "canonical_checkpoint": "previous_weight/best_model_RippleSEModel.pth",
+    "canonical_config": "configs/canonical_inference_r100clip_threshold095.json",
+    "canonical_validation_root": "outputs/manual_location_validation_20260722/radius100_threshold095_r100clip_object_validation",
+    "canonical_detection_catalog": "outputs/manual_location_validation_20260722/model_095_r100clip_timediff_detections.csv",
+    "canonical_frame_manifest": "outputs/manual_location_validation_20260722/model_095_r100clip_timediff_overlay_manifest.csv",
+    "prepared_image_manifest": "outputs/manual_validation/prepared/image_manifest.csv",
+    "grouped_experiment_root": "outputs/reconstructed_ablation_corrected",
+    "grouped_patch_manifest": "outputs/reconstructed_ablation_corrected/manifests/reconstructed_patch_manifest.csv",
+    "grouped_split_manifest": "outputs/reconstructed_ablation_corrected/manifests/night_splits_9814fc39f293.csv",
+    "provisional_event_root": "outputs/frame_event_audit_20260721_v1",
+    "output_root": "outputs/multilevel_evaluation_20260723_v1"
+  },
+  "canonical_expected": {
+    "configuration_id": "canonical_timediff_mad_r100clip_threshold095_20260723",
+    "manual_positive_frames": 358,
+    "evaluable_frames": 336,
+    "unavailable_frames": 22,
+    "recovered_frames": 255,
+    "eligible_manual_objects": 407,
+    "matched_object_pairs": 263,
+    "unmatched_manual_objects": 144,
+    "eligible_model_components": 671,
+    "unmatched_model_components": 408
+  },
+  "grouped_splits": {
+    "fractions": {
+      "train": 0.70,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "required_repeats": 3,
+    "supported_repeats": 5,
+    "seeds": [
+      731,
+      732,
+      733,
+      734,
+      735
+    ]
+  },
+  "event_linker_protocol": {
+    "selection_subset": "validation",
+    "cadence_minutes": 2,
+    "allowed_missing_frames_grid": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "maximum_centroid_displacement_pixels_grid": [
+      10,
+      20,
+      30
+    ],
+    "minimum_iou_grid": [
+      0.0,
+      0.05,
+      0.1
+    ],
+    "dilation_pixels_grid": [
+      0,
+      5,
+      10
+    ],
+    "minimum_frame_count": 1,
+    "split_handling": "never_link_across_observing_night_or_split",
+    "assignment": "globally_nearest_one_to_one_continuation_per_timestamp",
+    "final_parameters_status": "UNSELECTED_PENDING_VALIDATION_DATA"
+  },
+  "human_review_inputs": {
+    "negative_frame_review_a": null,
+    "negative_frame_review_b": null,
+    "component_review_a": null,
+    "component_review_b": null,
+    "event_review_a": null,
+    "event_review_b": null,
+    "adjudication_path": null
+  }
+}
